@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HECROGRAD</title>
-    <!-- Подключаем шрифт онлайн, чтобы он отображался у всех -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Teko:wght@700&display=swap" rel="stylesheet">
@@ -15,7 +14,6 @@
             box-sizing: border-box;
             user-select: none;
         }
-
         body {
             font-family: 'Teko', 'Impact', sans-serif;
             background: #000;
@@ -25,8 +23,6 @@
             height: 100vh;
             position: relative;
         }
-
-        /* Задний фон (GIF без затемнений) */
         .gif-background {
             position: fixed;
             inset: 0;
@@ -41,31 +37,16 @@
             object-fit: cover;
         }
 
-        /* Логотип в левом верхнем углу */
+        /* ЛОГОТИП В ЛЕВОМ ВЕРХНЕМ УГЛУ - МЕДЛЕННО ДВИГАЕТСЯ */
         .logo-container {
             position: fixed;
             top: 40px;
             left: 50px;
             z-index: 10;
             display: inline-block;
+            /* Медленное движение */
+            animation: slow-move 12s ease-in-out infinite;
         }
-
-        .logo-glow {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 120%;
-            height: 140%;
-            background: radial-gradient(
-                ellipse,
-                rgba(0, 140, 255, 0.35) 0%,
-                transparent 70%
-            );
-            filter: blur(40px);
-            pointer-events: none;
-        }
-
         .logo {
             position: relative;
             z-index: 2;
@@ -75,65 +56,103 @@
             line-height: 0.85;
             display: flex;
             align-items: center;
+            animation: glitch-jitter 4s infinite;
         }
 
-        /* hecro - Неоновый синий */
+        /* Общие настройки для глитч-слоев */
+        .part-hecro, .part-grad {
+            position: relative;
+            display: inline-block;
+        }
+        .part-hecro::before, .part-hecro::after,
+        .part-grad::before, .part-grad::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        /* HECRO - ПРОСТО СИНИЙ, БЕЗ СВЕЧЕНИЯ */
         .part-hecro {
-            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #0369a1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            filter: drop-shadow(0 0 20px rgba(14, 165, 233, 0.85)) drop-shadow(0 4px 10px rgba(0,0,0,0.9));
+            color: #0d8bff;
+            background: none;
+            -webkit-text-fill-color: #0d8bff;
+            filter: none;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+        }
+        .part-hecro::before {
+            color: #00e5ff;
+            -webkit-text-fill-color: #00e5ff;
+            text-shadow: -2px 0 #00e5ff;
+            animation: glitch-anim-1 2.8s infinite linear alternate-reverse;
+        }
+        .part-hecro::after {
+            color: #ff003c;
+            -webkit-text-fill-color: #ff003c;
+            text-shadow: 2px 0 #ff003c;
+            animation: glitch-anim-2 3.2s infinite linear alternate-reverse;
         }
 
-        /* grad - Чистый белый */
+        /* GRAD - ПРОСТО БЕЛЫЙ, БЕЗ СВЕЧЕНИЯ */
         .part-grad {
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 40%, #94a3b8 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.8)) drop-shadow(0 4px 10px rgba(0,0,0,0.9));
-        }
-
-        /* Кнопка включения/выключения звука (Правый верхний угол) */
-        .music-toggle-btn {
-            position: fixed;
-            top: 35px;
-            right: 40px;
-            z-index: 20;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: rgba(15, 12, 28, 0.6);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
             color: #ffffff;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            background: none;
+            -webkit-text-fill-color: #ffffff;
+            filter: none;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+        }
+        .part-grad::before {
+            color: #00f0ff;
+            -webkit-text-fill-color: #00f0ff;
+            text-shadow: -2px 0 #00f0ff;
+            animation: glitch-anim-1 2.4s infinite linear alternate-reverse;
+        }
+        .part-grad::after {
+            color: #ff2a85;
+            -webkit-text-fill-color: #ff2a85;
+            text-shadow: 2px 0 #ff2a85;
+            animation: glitch-anim-2 2.9s infinite linear alternate-reverse;
         }
 
-        .music-toggle-btn:hover {
-            transform: scale(1.08);
-            border-color: #00f0ff;
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+        /* ============ МЕДЛЕННОЕ ДВИЖЕНИЕ ============ */
+        @keyframes slow-move {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(25px, 12px); }
+            50% { transform: translate(10px, 28px); }
+            75% { transform: translate(-12px, 12px); }
         }
 
-        .music-toggle-btn svg {
-            width: 22px;
-            height: 22px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
+        /* ============ АНИМАЦИИ ГЛИТЧА ============ */
+        @keyframes glitch-anim-1 {
+            0%, 86%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0); opacity: 0; }
+            87% { clip-path: inset(10% 0 60% 0); transform: translate(-6px, -3px); opacity: 0.9; }
+            89% { clip-path: inset(60% 0 10% 0); transform: translate(6px, 2px); opacity: 0.9; }
+            91% { clip-path: inset(30% 0 40% 0); transform: translate(-5px, 1px); opacity: 0.9; }
+            93% { clip-path: inset(80% 0 5% 0); transform: translate(5px, -2px); opacity: 0.9; }
+            95% { clip-path: inset(15% 0 75% 0); transform: translate(-4px, 2px); opacity: 0.9; }
+        }
+        @keyframes glitch-anim-2 {
+            0%, 84%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0); opacity: 0; }
+            85% { clip-path: inset(70% 0 10% 0); transform: translate(6px, 3px); opacity: 0.9; }
+            88% { clip-path: inset(20% 0 60% 0); transform: translate(-6px, -2px); opacity: 0.9; }
+            90% { clip-path: inset(50% 0 30% 0); transform: translate(5px, -1px); opacity: 0.9; }
+            92% { clip-path: inset(10% 0 80% 0); transform: translate(-5px, 2px); opacity: 0.9; }
+            94% { clip-path: inset(40% 0 40% 0); transform: translate(4px, -2px); opacity: 0.9; }
+        }
+        @keyframes glitch-jitter {
+            0%, 86%, 100% { transform: translate(0) skew(0deg); }
+            87% { transform: translate(-2px, 1px) skewX(-2deg); }
+            89% { transform: translate(2px, -1px) skewX(2deg); }
+            91% { transform: translate(-1px, 0) skew(0deg); }
+            93% { transform: translate(1px, 1px) skewX(1deg); }
         }
 
-        /* КРУЖОК ЗАГРУЗКИ GTA 6 (Правый нижний угол) */
+        /* КРУЖОК ЗАГРУЗКИ GTA 6 */
         .gta6-spinner {
             position: fixed;
             bottom: 40px;
@@ -145,22 +164,18 @@
             justify-content: center;
             align-items: center;
         }
-
-        /* Внешнее неоновое кольцо */
         .spinner-outer {
             position: absolute;
             width: 100%;
             height: 100%;
             border-radius: 50%;
             border: 3.5px solid transparent;
-            border-top-color: #ff2a85; /* Розовый GTA 6 */
-            border-right-color: #00f0ff; /* Циан GTA 6 */
+            border-top-color: #ff2a85;
+            border-right-color: #00f0ff;
             border-bottom-color: #ff2a85;
             animation: gtaSpin 1.1s cubic-bezier(0.68, -0.35, 0.27, 1.35) infinite;
             filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.9)) drop-shadow(0 0 10px rgba(0, 240, 255, 0.8));
         }
-
-        /* Внутреннее обратное кольцо */
         .spinner-inner {
             position: absolute;
             width: 30px;
@@ -171,8 +186,6 @@
             border-top-color: #ffffff;
             animation: gtaSpinReverse 0.75s linear infinite;
         }
-
-        /* Точка в центре */
         .spinner-dot {
             width: 7px;
             height: 7px;
@@ -181,79 +194,34 @@
             box-shadow: 0 0 10px #ff2a85;
             animation: pulseGlow 1.1s ease-in-out infinite alternate;
         }
+        @keyframes gtaSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes gtaSpinReverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+        @keyframes pulseGlow { 0% { transform: scale(0.7); opacity: 0.5; } 100% { transform: scale(1.3); opacity: 1; } }
 
-        /* Анимации лоадера */
-        @keyframes gtaSpin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        @keyframes gtaSpinReverse {
-            0% { transform: rotate(360deg); }
-            100% { transform: rotate(0deg); }
-        }
-        @keyframes pulseGlow {
-            0% { transform: scale(0.7); opacity: 0.5; }
-            100% { transform: scale(1.3); opacity: 1; }
-        }
-
-        /* Адаптация под мобильные экраны */
         @media (max-width: 768px) {
-            .logo-container {
-                top: 25px;
-                left: 25px;
-            }
-            .logo {
-                font-size: 58px;
-                letter-spacing: 3px;
-            }
-            .music-toggle-btn {
-                top: 25px;
-                right: 25px;
-                width: 42px;
-                height: 42px;
-            }
-            .gta6-spinner {
-                bottom: 25px;
-                right: 25px;
-                width: 40px;
-                height: 40px;
-            }
+            .logo-container { top: 25px; left: 25px; }
+            .logo { font-size: 58px; letter-spacing: 3px; }
+            .gta6-spinner { bottom: 25px; right: 25px; width: 40px; height: 40px; }
         }
     </style>
 </head>
 <body>
-    <!-- Фоновое аудио -->
     <audio id="bg-music" autoplay loop preload="auto">
         <source src="./music.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- Задний фон -->
     <div class="gif-background">
         <img src="./background.gif" alt="background">
     </div>
 
-    <!-- Логотип в левом верхнем углу -->
+    <!-- Логотип с глитчем и медленным движением -->
     <div class="logo-container">
-        <div class="logo-glow"></div>
         <div class="logo">
-            <span class="part-hecro">hecro</span><span class="part-grad">grad</span>
+            <span class="part-hecro" data-text="hecro">hecro</span><span class="part-grad" data-text="grad">grad</span>
         </div>
     </div>
 
-    <!-- Кнопка выключения/включения звука -->
-    <button class="music-toggle-btn" id="music-btn" title="Отключить/Включить музыку">
-        <svg id="icon-sound" viewBox="0 0 24 24">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        </svg>
-        <svg id="icon-mute" viewBox="0 0 24 24" style="display: none;">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-    </button>
-
-    <!-- Лоадер GTA 6 (Только кружок) -->
+    <!-- Лоадер GTA 6 -->
     <div class="gta6-spinner">
         <div class="spinner-outer"></div>
         <div class="spinner-inner"></div>
@@ -262,69 +230,28 @@
 
     <script>
         const music = document.getElementById('bg-music');
-        const musicBtn = document.getElementById('music-btn');
-        const iconSound = document.getElementById('icon-sound');
-        const iconMute = document.getElementById('icon-mute');
-        
         let targetVolume = 0.4; 
         music.volume = targetVolume;
-
-        // Переключение музыки
-        musicBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            if (music.paused || music.muted) {
-                music.muted = false;
-                music.play();
-                iconSound.style.display = 'block';
-                iconMute.style.display = 'none';
-            } else {
-                music.muted = true;
-                iconSound.style.display = 'none';
-                iconMute.style.display = 'block';
-            }
-        });
-
-        // Функция запуска музыки
         function playMusic() {
-            if (music.paused && !music.muted) {
-                const playPromise = music.play();
-                if (playPromise !== undefined) {
-                    playPromise.catch(() => {});
-                }
+            if (music.paused) {
+                const p = music.play();
+                if (p !== undefined) p.catch(()=>{});
             }
         }
-
-        // =========================================================
-        // ИНТЕГРАЦИЯ С GARRYS MOD
-        // =========================================================
         window.GameDetails = function(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume) {
-            if (volume !== undefined && volume > 0) {
-                music.volume = volume;
-            } else {
-                music.volume = targetVolume;
-            }
+            if (volume !== undefined && volume > 0) music.volume = volume;
+            else music.volume = targetVolume;
             playMusic();
         };
-
-        window.DownloadingFile = function(fileName) {
-            playMusic();
-        };
-
-        window.SetStatusChanged = function(status) {
-            playMusic();
-        };
-
+        window.DownloadingFile = function(fileName) { playMusic(); };
+        window.SetStatusChanged = function(status) { playMusic(); };
         window.addEventListener('load', function() {
             playMusic();
-            const forcePlayInterval = setInterval(function() {
-                if (!music.paused) {
-                    clearInterval(forcePlayInterval);
-                } else {
-                    playMusic();
-                }
+            const i = setInterval(function() {
+                if (!music.paused) clearInterval(i);
+                else playMusic();
             }, 200);
         });
-
         document.addEventListener('click', playMusic, { once: true });
         document.addEventListener('mousemove', playMusic, { once: true });
         document.addEventListener('keydown', playMusic, { once: true });
