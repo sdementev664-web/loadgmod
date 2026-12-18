@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HECROGRAD</title>
-
     <style>
         @font-face {
             font-family: 'Kenyan Coffee';
@@ -12,16 +11,14 @@
             font-weight: normal;
             font-style: normal;
         }
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
         body {
             font-family: 'Kenyan Coffee', sans-serif;
-            background: #050810;
+            background: #000;
             color: white;
             overflow: hidden;
             width: 100vw;
@@ -29,48 +26,7 @@
             position: relative;
         }
 
-        /* Черные прямоугольники сверху и снизу (кинематографичные рамки) */
-        .top-bar, .bottom-bar {
-            position: fixed;
-            left: 0;
-            width: 100%;
-            height: 80px; /* Высота рамок */
-            background-color: #000000;
-            z-index: 10;
-            box-shadow: 0 0 25px rgba(0, 0, 0, 0.95);
-        }
-
-        .top-bar {
-            top: 0;
-            border-bottom: 1px solid rgba(77, 138, 255, 0.08); /* Тонкая неоновая линия под цвет логотипа */
-        }
-
-        .bottom-bar {
-            bottom: 0;
-            border-top: 1px solid rgba(77, 138, 255, 0.08);
-            display: flex;
-            align-items: center;
-            padding-left: 30px; /* Отступ кружка от левого края */
-        }
-
-        /* Светящийся крутящийся кружок */
-        .spinning-circle {
-            width: 28px;
-            height: 28px;
-            border: 3px solid rgba(255, 255, 255, 0.05);
-            border-top: 3px solid #4d8aff; /* Сине-голубой цвет под свечение логотипа */
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            filter: drop-shadow(0 0 8px rgba(77, 138, 255, 0.8));
-        }
-
-        /* Анимация кружения */
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* Задний фон (GIF) */
+        /* Задний фон (GIF) - полностью яркий, без темного фильтра */
         .gif-background {
             position: fixed;
             inset: 0;
@@ -78,24 +34,13 @@
             height: 100%;
             z-index: 0;
             overflow: hidden;
-            transform: scale(1.05);
         }
-
         .gif-background img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            filter: brightness(0.55) contrast(1.15) saturate(0.85);
-        }
-
-        .gif-background::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.35) 100%),
-                rgba(5, 8, 16, 0.12);
-            pointer-events: none;
+            /* Убрано затемнение */
+            filter: none;
         }
 
         /* Главный контейнер с логотипом */
@@ -109,118 +54,244 @@
             align-items: center;
             padding: 20px;
         }
-
         .logo-wrapper {
             position: relative;
             display: inline-block;
         }
-
         .logo-glow {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 650px;
-            height: 300px;
+            width: 700px;
+            height: 320px;
             background: radial-gradient(
                 ellipse,
-                rgba(77, 138, 255, 0.18) 0%,
-                rgba(77, 138, 255, 0.08) 35%,
-                transparent 75%
+                rgba(0, 140, 255, 0.25) 0%,
+                rgba(0, 102, 255, 0.1) 40%,
+                transparent 70%
             );
-            filter: blur(60px);
-            opacity: 0.35;
+            filter: blur(50px);
+            opacity: 0.8;
             pointer-events: none;
         }
-
         .logo {
             position: relative;
             z-index: 2;
-            font-size: 120px;
+            font-size: 130px;
             letter-spacing: 8px;
             text-transform: uppercase;
             text-align: center;
             line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .logo-text {
-            display: inline-block;
-            background: linear-gradient(180deg, #ffffff 0%, #d9deea 45%, #8b93ac 100%);
+        /* HECRO — Синий неон / градиент */
+        .part-hecro {
+            background: linear-gradient(180deg, #52b6ff 0%, #0077ff 50%, #0044cc 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            filter: drop-shadow(0 0 24px rgba(77, 138, 255, 0.25));
+            filter: drop-shadow(0 0 25px rgba(0, 136, 255, 0.85)) drop-shadow(0 4px 10px rgba(0,0,0,0.9));
         }
 
-        /* Адаптация под мобильные устройства и разные экраны */
+        /* GRAD — Чистый белый металл */
+        .part-grad {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 45%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.7)) drop-shadow(0 4px 10px rgba(0,0,0,0.9));
+        }
+
+        /* =========================================================
+           GTA 6 STYLE LOADING (Правый нижний угол)
+           ========================================================= */
+        .gta6-loader {
+            position: fixed;
+            bottom: 35px;
+            right: 40px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 24px;
+            background: rgba(12, 10, 24, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 
+                        0 0 20px rgba(255, 42, 133, 0.2),
+                        0 0 20px rgba(0, 240, 255, 0.15);
+        }
+
+        .spinner-container {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Внешнее кольцо GTA 6 (Розово-бирюзовый градиент) */
+        .spinner-ring-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #ff2a85; /* GTA VI Pink */
+            border-right-color: #00f0ff; /* GTA VI Cyan */
+            border-bottom-color: #ff2a85;
+            animation: gtaSpin 1.2s cubic-bezier(0.68, -0.35, 0.27, 1.35) infinite;
+            filter: drop-shadow(0 0 8px rgba(255, 42, 133, 0.8)) drop-shadow(0 0 8px rgba(0, 240, 255, 0.8));
+        }
+
+        /* Внутреннее обратное кольцо */
+        .spinner-ring-inner {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-left-color: #00f0ff;
+            border-top-color: #ffffff;
+            animation: gtaSpinReverse 0.8s linear infinite;
+        }
+
+        /* Светящаяся точка в центре */
+        .spinner-core {
+            width: 6px;
+            height: 6px;
+            background: #ff2a85;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ff2a85;
+            animation: pulseGlow 1.2s ease-in-out infinite alternate;
+        }
+
+        .loader-text-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .loader-title {
+            font-family: 'Kenyan Coffee', sans-serif;
+            font-size: 24px;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, #ff2a85, #00f0ff, #ff2a85);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textShine 3s linear infinite;
+            line-height: 1;
+            font-weight: bold;
+        }
+
+        .loader-status {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.75);
+            max-width: 240px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 3px;
+        }
+
+        /* Анимации */
+        @keyframes gtaSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes gtaSpinReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+        @keyframes pulseGlow {
+            0% { transform: scale(0.8); opacity: 0.6; }
+            100% { transform: scale(1.3); opacity: 1; }
+        }
+        @keyframes textShine {
+            to { background-position: 200% center; }
+        }
+
+        /* Адаптация под мобильные устройства */
         @media (max-width: 768px) {
-            .top-bar, .bottom-bar {
-                height: 60px;
-            }
-            .bottom-bar {
-                padding-left: 20px;
-            }
-            .spinning-circle {
-                width: 22px;
-                height: 22px;
-                border-width: 2px;
-            }
             .logo {
-                font-size: 58px;
-                letter-spacing: 5px;
+                font-size: 64px;
+                letter-spacing: 4px;
             }
             .logo-glow {
                 width: 320px;
                 height: 180px;
             }
+            .gta6-loader {
+                bottom: 20px;
+                right: 20px;
+                padding: 8px 16px;
+            }
+            .loader-title {
+                font-size: 18px;
+            }
         }
-
         @media (max-width: 480px) {
             .logo {
-                font-size: 36px;
+                font-size: 42px;
                 letter-spacing: 3px;
             }
         }
     </style>
 </head>
 <body>
-
     <!-- Тег аудио для музыки -->
     <audio id="bg-music" autoplay loop preload="auto">
         <source src="./music.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- Верхний прямоугольник -->
-    <div class="top-bar"></div>
-
-    <!-- Нижний прямоугольник с крутящимся кругом внутри -->
-    <div class="bottom-bar">
-        <div class="spinning-circle"></div>
-    </div>
-
-    <!-- Задний фон -->
+    <!-- Задний фон (яркий) -->
     <div class="gif-background">
         <img src="./background.gif" alt="background">
     </div>
 
-    <!-- Логотип -->
+    <!-- Логотип: HECRO (синий) + GRAD (белый) -->
     <div class="container">
         <div class="logo-wrapper">
             <div class="logo-glow"></div>
             <div class="logo">
-                <span class="logo-text">hecrograd</span>
+                <span class="part-hecro">hecro</span><span class="part-grad">grad</span>
             </div>
+        </div>
+    </div>
+
+    <!-- Загрузка в стиле GTA 6 -->
+    <div class="gta6-loader">
+        <div class="spinner-container">
+            <div class="spinner-ring-outer"></div>
+            <div class="spinner-ring-inner"></div>
+            <div class="spinner-core"></div>
+        </div>
+        <div class="loader-text-group">
+            <span class="loader-title">LOADING</span>
+            <span class="loader-status" id="load-status">INITIALIZING...</span>
         </div>
     </div>
 
     <script>
         const music = document.getElementById('bg-music');
+        const statusText = document.getElementById('load-status');
         
-        // Установи громкость (от 0.0 до 1.0)
         let targetVolume = 0.4; 
         music.volume = targetVolume;
 
-        // Функция принудительного запуска воспроизведения
         function playMusic() {
             if (music.paused) {
                 const playPromise = music.play();
@@ -234,43 +305,40 @@
 
         // =========================================================
         // ИНТЕГРАЦИЯ С ДВИЖКОМ GARRYS MOD (CEF Chromium)
-        // Эти функции автоматически вызываются игрой при загрузке
         // =========================================================
-        
-        // Вызывается в самом начале подключения к серверу
         window.GameDetails = function(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume) {
-            // Если в настройках GMod у игрока убавлен звук, подстраиваемся под него
             if (volume !== undefined && volume > 0) {
                 music.volume = volume;
             } else {
                 music.volume = targetVolume;
             }
+            if (mapname) {
+                statusText.innerText = "JOINING " + mapname;
+            }
             playMusic();
         };
 
-        // Вызывается при скачивании файлов аддонов/карты
         window.DownloadingFile = function(fileName) {
+            statusText.innerText = "DOWNLOADING: " + fileName;
             playMusic();
         };
 
-        // Вызывается при изменении статуса загрузки (например, "Sending client info...")
         window.SetStatusChanged = function(status) {
+            statusText.innerText = status;
             playMusic();
         };
 
-        // Циклическая проверка для обхода блокировки звука браузером
         window.addEventListener('load', function() {
             playMusic();
             const forcePlayInterval = setInterval(function() {
                 if (!music.paused) {
-                    clearInterval(forcePlayInterval); // Если музыка успешно заиграла, выключаем цикл
+                    clearInterval(forcePlayInterval);
                 } else {
-                    playMusic(); // Пробуем запустить снова
+                    playMusic();
                 }
             }, 200);
         });
 
-        // Резервные триггеры на случай запуска в обычном браузере
         document.addEventListener('click', playMusic, { once: true });
         document.addEventListener('mousemove', playMusic, { once: true });
         document.addEventListener('keydown', playMusic, { once: true });
