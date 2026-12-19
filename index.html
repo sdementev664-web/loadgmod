@@ -44,7 +44,6 @@
             left: 50px;
             z-index: 10;
             display: inline-block;
-            /* Медленное движение */
             animation: slow-move 12s ease-in-out infinite;
         }
         .logo {
@@ -59,7 +58,6 @@
             animation: glitch-jitter 4s infinite;
         }
 
-        /* Общие настройки для глитч-слоев */
         .part-hecro, .part-grad {
             position: relative;
             display: inline-block;
@@ -77,12 +75,10 @@
             overflow: hidden;
         }
 
-        /* HECRO - ПРОСТО СИНИЙ, БЕЗ СВЕЧЕНИЯ */
+        /* HECRO - СИНИЙ */
         .part-hecro {
             color: #0d8bff;
-            background: none;
             -webkit-text-fill-color: #0d8bff;
-            filter: none;
             text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
         }
         .part-hecro::before {
@@ -98,12 +94,10 @@
             animation: glitch-anim-2 3.2s infinite linear alternate-reverse;
         }
 
-        /* GRAD - ПРОСТО БЕЛЫЙ, БЕЗ СВЕЧЕНИЯ */
+        /* GRAD - БЕЛЫЙ */
         .part-grad {
             color: #ffffff;
-            background: none;
             -webkit-text-fill-color: #ffffff;
-            filter: none;
             text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
         }
         .part-grad::before {
@@ -127,7 +121,7 @@
             75% { transform: translate(-12px, 12px); }
         }
 
-        /* ============ АНИМАЦИИ ГЛИТЧА ============ */
+        /* ============ ГЛИТЧ ============ */
         @keyframes glitch-anim-1 {
             0%, 86%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0); opacity: 0; }
             87% { clip-path: inset(10% 0 60% 0); transform: translate(-6px, -3px); opacity: 0.9; }
@@ -214,14 +208,12 @@
         <img src="./background.gif" alt="background">
     </div>
 
-    <!-- Логотип с глитчем и медленным движением -->
     <div class="logo-container">
         <div class="logo">
             <span class="part-hecro" data-text="hecro">hecro</span><span class="part-grad" data-text="grad">grad</span>
         </div>
     </div>
 
-    <!-- Лоадер GTA 6 -->
     <div class="gta6-spinner">
         <div class="spinner-outer"></div>
         <div class="spinner-inner"></div>
@@ -229,32 +221,78 @@
     </div>
 
     <script>
-        const music = document.getElementById('bg-music');
-        let targetVolume = 0.4; 
-        music.volume = targetVolume;
+        // =========================================================
+        // МУЗЫКА ДЛЯ GARRY'S MOD LOADING SCREEN
+        // =========================================================
+        var music = document.getElementById('bg-music');
+        var BASE_VOLUME = 0.4;   // Базовая громкость (0.0 - 1.0)
+        var gmodVolume = 1;      // Громкость из настроек GMod
+
+        music.loop = true;
+        music.autoplay = true;
+        music.muted = false;
+        music.volume = BASE_VOLUME;
+
+        function applyVolume() {
+            music.volume = Math.min(1, Math.max(0, BASE_VOLUME * gmodVolume));
+        }
+
         function playMusic() {
+            music.muted = false;
             if (music.paused) {
-                const p = music.play();
-                if (p !== undefined) p.catch(()=>{});
+                var p = music.play();
+                if (p !== undefined) {
+                    p.then(function() {}).catch(function(err) {
+                        // GMod пока блокирует - сторож попробует снова
+                    });
+                }
             }
         }
-        window.GameDetails = function(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume) {
-            if (volume !== undefined && volume > 0) music.volume = volume;
-            else music.volume = targetVolume;
+
+        // "СТОРОЖ": каждые 500 мс проверяет, играет ли музыка.
+        // Если GMod её приглушил/остановил - запускает заново.
+        setInterval(function() {
+            if (music.paused || music.ended) {
+                playMusic();
+            }
+        }, 500);
+
+        // Первый запуск сразу при открытии страницы
+        playMusic();
+
+        // =========================================================
+        // ФУНКЦИИ, КОТОРЫЕ ВЫЗЫВАЕТ GARRYS MOD
+        // =========================================================
+
+        // Вызывается при подключении к серверу.
+        // volume - громкость из настроек GMod игрока (0.0 - 1.0)
+        function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume) {
+            if (typeof volume === 'number' && volume > 0) {
+                gmodVolume = volume;
+                applyVolume();
+            }
             playMusic();
-        };
-        window.DownloadingFile = function(fileName) { playMusic(); };
-        window.SetStatusChanged = function(status) { playMusic(); };
-        window.addEventListener('load', function() {
+        }
+
+        // Вызывается, когда GMod узнал общее число файлов
+        function SetFilesTotal(total) {
             playMusic();
-            const i = setInterval(function() {
-                if (!music.paused) clearInterval(i);
-                else playMusic();
-            }, 200);
-        });
-        document.addEventListener('click', playMusic, { once: true });
-        document.addEventListener('mousemove', playMusic, { once: true });
-        document.addEventListener('keydown', playMusic, { once: true });
+        }
+
+        // Вызывается при изменении числа оставшихся файлов
+        function SetFilesNeeded(needed) {
+            playMusic();
+        }
+
+        // Вызывается при скачивании каждого файла
+        function DownloadingFile(fileName) {
+            playMusic();
+        }
+
+        // Вызывается при смене статуса ("Sending client info..." и т.д.)
+        function SetStatusChanged(status) {
+            playMusic();
+        }
     </script>
 </body>
 </html>
